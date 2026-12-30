@@ -39,3 +39,9 @@ This repository contains a Helm chart designed to bootstrap an ArgoCD installati
     ```bash
     sudo bash host/e1000e-no-tso.sh
     ```
+
+## Cilium and flannel
+
+Pods are networked by k3s's flannel, with Cilium chained on top for Hubble and network policy. Cilium only sees pods created after it was chained, so after first turning it on, reboot the node (or recreate the pods).
+
+To go back, undo the change here. Pods keep working. Cilium leaves `/var/lib/rancher/k3s/agent/etc/cni/net.d/05-cilium.conflist` on the node; delete it so that k3s uses its own config again.
