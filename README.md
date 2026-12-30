@@ -39,3 +39,7 @@ This repository contains a Helm chart designed to bootstrap an ArgoCD installati
     ```bash
     sudo bash host/e1000e-no-tso.sh
     ```
+- `host/no-pod-ipv6.sh`: blocks IPv6 between pods and from pods to the machine. k3s only enforces network policies on IPv4, but Linux gives every pod an IPv6 address on flannel's bridge, so without this a visitor in the public terminal can reach the node's SSH and any other pod. The terminal refuses to open until it has run. The cluster itself only uses IPv4. Run it on its own with:
+    ```bash
+    sudo bash host/no-pod-ipv6.sh
+    ```

@@ -15,6 +15,9 @@ git clone https://github.com/aidenharwood/portfolio-helm-argocd-bootstrap.git $R
 # Host fixes: no-op unless this machine has an affected NIC (prompts for sudo if it does)
 bash $REPO_DIR/host/e1000e-no-tso.sh
 
+# Host fix: network policies only cover IPv4, so block IPv6 from pods (prompts for sudo)
+bash $REPO_DIR/host/no-pod-ipv6.sh
+
 helm upgrade --install --take-ownership --create-namespace --dependency-update --namespace $ARGOCD_NAMESPACE $ARGOCD_RELEASENAME $REPO_DIR
 
 rm -rf $REPO_DIR
