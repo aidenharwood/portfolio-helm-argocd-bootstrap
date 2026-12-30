@@ -18,3 +18,11 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+  # The chart generates this secret's values at random. Argo CD renders charts without access to
+  # the cluster, so every render makes new ones: keep whatever the cluster already has.
+  ignoreDifferences:
+    - kind: Secret
+      name: portfolio-cel-blade
+      jsonPointers:
+        - /data
