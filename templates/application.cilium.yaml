@@ -27,6 +27,30 @@ spec:
               - icmp
               - 'httpV2:exemplars=true;labelsContext=source_ip,source_namespace,source_workload,destination_ip,destination_namespace,destination_workload,traffic_direction;sourceContext=workload-name|reserved-identity;destinationContext=workload-name|reserved-identity'
 
+          # Logs every blocked connection from the agent, which Alloy sends to Loki
+          export:
+            static:
+              enabled: true
+              filePath: stdout
+              allowList:
+                - '{"verdict":["DROPPED","ERROR"]}'
+
+        # k3s's own flannel runs the pod network. Cilium attaches to flannel's interfaces instead
+        # of running a second network beside it, which can't start because both want UDP port 8472.
+        # The paths are where k3s looks; Cilium's defaults are not. See configmap.cilium-cni.yaml.
+        cni:
+          chainingMode: generic-veth
+          customConf: true
+          configMap: cni-configuration
+          exclusive: false
+          confPath: /var/lib/rancher/k3s/agent/etc/cni/net.d
+          binPath: /var/lib/rancher/k3s/data/cni
+        routingMode: native
+        enableIPv4Masquerade: false # flannel already does this
+
+        # Without this, config changes sync but the running agent never sees them
+        rollOutCiliumPods: true
+
         operator:
           replicas: 1
         extraConfig:

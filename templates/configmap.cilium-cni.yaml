@@ -1,0 +1,23 @@
+{{ if .Values.cilium.enabled }}
+# The network setup for each new pod: k3s's own flannel config, then Cilium chained on the end.
+# Keep the first three plugins the same as k3s's 10-flannel.conflist.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cni-configuration
+  namespace: kube-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1" # Cilium's pods can't start without it
+data:
+  cni-config: |-
+    {
+      "name": "cbr0",
+      "cniVersion": "1.0.0",
+      "plugins": [
+        { "type": "flannel", "delegate": { "hairpinMode": true, "forceAddress": true, "isDefaultGateway": true } },
+        { "type": "portmap", "capabilities": { "portMappings": true } },
+        { "type": "bandwidth", "capabilities": { "bandwidth": true } },
+        { "type": "cilium-cni", "chaining-mode": "generic-veth" }
+      ]
+    }
+{{ end }}
